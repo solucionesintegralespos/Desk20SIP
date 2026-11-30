@@ -14,6 +14,14 @@ export async function api<T = unknown>(url: string, init?: RequestInit & { json?
 }
 
 export type CustomerOption = { id: string; name: string; businessName: string | null; taxId: string | null; email: string | null; phone: string | null; address: string | null; city: string | null }
+/**
+ * Customer search entry: the business name as the main line and the contact name underneath.
+ * Without a business name only the contact name is shown, so nothing is printed twice.
+ */
+export const customerSearchOption = (customer: Pick<CustomerOption, 'id' | 'name' | 'businessName'>) => {
+  const business = customer.businessName?.trim() || ''
+  return { id: customer.id, label: business || customer.name, description: business && business !== customer.name.trim() ? customer.name : undefined }
+}
 export type CompanyBranding = {
   company: { name: string; nit: string; phone: string; email: string; website: string; address: string; city: string; paymentInfo: string; legalNote: string; quoteConditions: string; billingDueDays: number }
   /** Issuer printed on cuentas de cobro (may differ from the company). */

@@ -6,7 +6,7 @@ import { toast } from 'react-hot-toast'
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/support/ui'
 import { SearchSelect } from '@/components/ui/SearchSelect'
 import { MoneyInput } from './MoneyInput'
-import { api, type CustomerOption } from './api'
+import { api, customerSearchOption, type CustomerOption } from './api'
 import type { SerializedTemplate, GenerateResult } from '@/lib/accounting/billing'
 import { currentPeriod, periodLabel, formatMoney, formatShortDateCO, toCents } from '@/lib/accounting/format'
 
@@ -181,7 +181,7 @@ export default function BillingTemplates() {
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">Cliente <span className="text-red-500">*</span></label>
               <SearchSelect aria-label="Cliente" placeholder="Buscar cliente…" value={draft.customerId} onChange={id => setDraft({ ...draft, customerId: id })} disabled={busy || draft.accountsCount > 0} invalid={attempted && !!draftErrors.customer}
-                options={customers.map(c => ({ id: c.id, label: c.businessName || c.name, description: [c.taxId && `NIT/CC ${c.taxId}`, c.email].filter(Boolean).join(' · ') || undefined }))} />
+                options={customers.map(customerSearchOption)} />
               {draft.accountsCount > 0 && <p className="mt-1 text-xs text-gray-500">El cliente no cambia en plantillas con cuentas generadas.</p>}
               {attempted && draftErrors.customer && <p role="alert" className="mt-1 text-xs font-medium text-red-700">{draftErrors.customer}</p>}
             </div>

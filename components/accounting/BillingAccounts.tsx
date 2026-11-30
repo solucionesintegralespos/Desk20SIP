@@ -9,7 +9,7 @@ import { SearchSelect } from '@/components/ui/SearchSelect'
 import Pagination from '@/components/tickets/Pagination'
 import { PdfPreview } from './PdfPreview'
 import { MoneyInput } from './MoneyInput'
-import { api, type CustomerOption } from './api'
+import { api, customerSearchOption, type CustomerOption } from './api'
 import type { SerializedAccount, BulkResult } from '@/lib/accounting/billing'
 import { formatMoney, formatShortDateCO, formatDateCO, periodLabel } from '@/lib/accounting/format'
 import { serviceDay } from '@/lib/support/order-display'
@@ -233,7 +233,7 @@ export default function BillingAccounts() {
       <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
         <div className="hidden items-center gap-2 text-gray-700 md:flex"><Filter className="h-5 w-5" /><span className="font-medium">Filtros:</span></div>
         <SearchSelect aria-label="Cliente" className="w-full md:w-64" placeholder="Buscar cliente…" emptyOption="Todos los clientes" value={customer} onChange={id => setFilter('customer', id)}
-          options={customers.map(c => ({ id: c.id, label: c.businessName || c.name, description: [c.taxId, c.email].filter(Boolean).join(' · ') || undefined }))} />
+          options={customers.map(customerSearchOption)} />
         <SearchSelect aria-label="Generada por" className="w-full md:w-56" placeholder="Buscar usuario…" emptyOption="Todos los usuarios" value={createdBy} onChange={id => setFilter('createdBy', id)}
           options={staff.map(user => ({ id: user.id, label: user.name, description: [user.email, user.active ? '' : 'Inactivo'].filter(Boolean).join(' · ') || undefined }))} />
         <select aria-label="Estado" value={status} onChange={e => setFilter('status', e.target.value)} className="w-full md:w-auto px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">

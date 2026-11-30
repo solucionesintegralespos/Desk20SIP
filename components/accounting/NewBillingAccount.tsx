@@ -7,7 +7,7 @@ import { toast } from 'react-hot-toast'
 import { SearchSelect } from '@/components/ui/SearchSelect'
 import { PdfPreview } from './PdfPreview'
 import { MoneyInput } from './MoneyInput'
-import { api, type CompanyBranding, type CustomerOption } from './api'
+import { api, customerSearchOption, type CompanyBranding, type CustomerOption } from './api'
 import { billingPdf, type BillingDocument } from '@/lib/accounting/billing-pdf'
 import { amountInWords } from '@/lib/accounting/number-words'
 import { formatMoney, toCents } from '@/lib/accounting/format'
@@ -110,7 +110,7 @@ export default function NewBillingAccount() {
         <div>
           <label className="mb-2 block text-sm font-medium text-gray-700">Cliente <span className="text-red-500">*</span></label>
           <SearchSelect aria-label="Cliente" placeholder={loading ? 'Cargando clientes…' : 'Buscar cliente…'} disabled={loading || submitting} value={customerId} onChange={setCustomerId} invalid={attempted && !!errors.customer}
-            options={customers.map(c => ({ id: c.id, label: c.businessName || c.name, description: [c.taxId && `NIT/CC ${c.taxId}`, c.email].filter(Boolean).join(' · ') || undefined }))} />
+            options={customers.map(customerSearchOption)} />
           {attempted && errors.customer && <p role="alert" className="mt-1 text-xs font-medium text-red-700">{errors.customer}</p>}
           {customer && <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
             <dt className="font-medium">Razón social</dt><dd>{customer.businessName || <span className="text-gray-400">No registrada</span>}</dd>
