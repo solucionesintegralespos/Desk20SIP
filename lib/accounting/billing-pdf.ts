@@ -37,13 +37,23 @@ export async function billingPdf(data: BillingDocument) {
   let y = 22
 
   const write = (text: string, options: { size?: number; bold?: boolean; align?: 'left' | 'center' | 'right'; color?: [number, number, number]; gap?: number; x?: number } = {}) => {
-    const lines = doc.splitTextToSize(pdfText(text), textWidth)
-    const lineHeight = (options.size || 10) * 0.5
-    if (y + lines.length * lineHeight > height - 30) { doc.addPage(); y = 22 }
+    // Font and size must be set before wrapping: splitTextToSize measures with the current font,
+    // so wrapping with the previous line's size lets a long concept run past the right margin.
     doc.setFont('helvetica', options.bold ? 'bold' : 'normal'); doc.setFontSize(options.size || 10); doc.setTextColor(...(options.color || BLACK))
+    const lines = doc.splitTextToSize(pdfText(text), textWidth) as string[]
+    const lineHeight = (options.size || 10) * 0.5
+    // Long paragraphs continue on the next page instead of being pushed whole (or cut) at the bottom.
     const x = options.x ?? (options.align === 'center' ? width / 2 : options.align === 'right' ? width - MARGIN : MARGIN)
-    doc.text(lines, x, y, { align: options.align || 'left' })
-    y += lines.length * lineHeight + (options.gap ?? 2)
+    let start = 0
+    while (start < lines.length) {
+      if (y + lineHeight > height - 30) { doc.addPage(); y = 22 }
+      const fit = Math.max(1, Math.floor((height - 30 - y) / lineHeight))
+      const chunk = lines.slice(start, start + fit)
+      doc.text(chunk, x, y, { align: options.align || 'left' })
+      y += chunk.length * lineHeight
+      start += chunk.length
+    }
+    y += options.gap ?? 2
   }
 
   // Issuer header: name and phone, separated by a thin rule.
